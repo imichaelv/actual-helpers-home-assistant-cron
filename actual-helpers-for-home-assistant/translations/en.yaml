@@ -8,10 +8,9 @@ configuration:
   ACTUAL_SYNC_ID:
     name: Actual Sync ID
     description: The ID to sync with (array)
-  # allow self-signed SSL certs
-  NODE_TLS_REJECT_UNAUTHORIZED:
-    name: Self-signed SSL certs
-    description: allow self-signed SSL certs
+  allow_self_signed_certificates:
+    name: Allow self-signed certificates
+    description: Turns off the certificate check for all connections. Only use this when your Actual server has a self-signed certificate.
 
   sync_bank:
     name: Sync Remote Banks
@@ -36,7 +35,7 @@ configuration:
     description: Track the interest of Annuity Loans (pay more interest first, but lower on the end of the contract)
   month_sync_day:
     name: Synchronize day
-    description: On what day should the monthly synchronize start? (Preferred to be the 1st, but for debugging/first time this can be altered)
+    description: On what day should the monthly synchronize start? If it is missed that day, it runs the next time the app starts. (Preferred to be the 1st, but for debugging/first time this can be altered)
 
   # optional, for encrypted files
   ACTUAL_FILE_PASSWORD:
