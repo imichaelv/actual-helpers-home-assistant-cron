@@ -18,6 +18,8 @@ This will add this repository in your addons list.
 
 4. Select what kinds of scripts you want to run.
 5. Set the synchronization day to (this date) for first run, but leave it on the 1st of the month for chron jobs
+   - If the app did not run on that day, the monthly scripts run the next time it starts.
+   - A script that fails does not stop the others. The app then ends with an error, see its log.
 6. Additional configuration is also possible by expanding the "Show unused optional configuration options"
 
 This tool will automatically close upon completion, in order to run it once a day you need to make an automation.

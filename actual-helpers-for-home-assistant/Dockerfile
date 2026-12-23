@@ -1,26 +1,26 @@
-FROM ghcr.io/psybers/actual-helpers AS helpers
+# Only JavaScript and ready-made binaries, so building once is enough for every architecture
+FROM --platform=$BUILDPLATFORM node:24.15.0-alpine AS builder
 
-FROM ghcr.io/home-assistant/base:latest AS ha_base
+RUN apk add --no-cache git
+
+# renovate: datasource=git-refs packageName=https://github.com/psybers/actual-helpers branch=main
+ARG HELPERS_COMMIT=df4c3fbde0e6d267c99a75b0d839b8d29c7b4129
 
 WORKDIR /usr/src/app
-COPY --from=helpers /usr/src/app /usr/src/app
+RUN git clone https://github.com/psybers/actual-helpers . \
+    && git checkout ${HELPERS_COMMIT} \
+    && rm -rf .git
 
-RUN apk add --no-cache \
-    nodejs \
-    npm \
-    git \
-    make \
-    g++ \
-    python3 \
-    sqlite-dev
+# Our own package files: fixed versions, plus luxon for the annuity script
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
 
-RUN npm install && npm update
-RUN npm install luxon
-RUN npm rebuild better-sqlite3
+COPY run.js monthly.js ./
+COPY custom_scripts/apply-annuity.js custom_scripts/annuity.js ./
 
-COPY run.js /usr/src/app/run.js
-COPY custom_scripts/apply-annuity.js /usr/src/app/apply-annuity.js
+FROM node:24.15.0-alpine
 
-ENTRYPOINT []
-USER root
+WORKDIR /usr/src/app
+COPY --from=builder /usr/src/app /usr/src/app
+
 CMD ["node", "run.js"]
